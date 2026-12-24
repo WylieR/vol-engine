@@ -1,0 +1,19 @@
+# Build outputs & clangd symlinks (covers root and tests/cpp/)
+build/
+compile_commands.json
+*.o
+*.so
+.cache/
+
+# Python virtual environment & caches
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+
+# Large raw market data dumps
+data/raw/
+*.csv
+*.parquet

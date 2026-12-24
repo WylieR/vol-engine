@@ -1,0 +1,23 @@
+[build-system]
+requires = ["scikit-build-core>=0.9", "pybind11>=2.12"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "vol-engine"
+version = "0.1.0"
+description = "Modular C++20 + Python quantitative research library"
+requires-python = ">=3.12"
+dependencies = [
+    # Record runtime libraries here, e.g. "numpy", "scipy", "matplotlib"
+]
+
+[tool.scikit-build]
+wheel.packages = ["python/vol_engine"]
+cmake.build-type = "Release"
+
+[tool.scikit-build.cmake.define]
+BUILD_PYTHON_BINDINGS = "ON"
+BUILD_TESTING = "OFF"
+
+[tool.pytest.ini_options]
+testpaths = ["tests/python"]
