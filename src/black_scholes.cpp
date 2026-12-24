@@ -59,8 +59,7 @@ void validate_and_extract(const vol_engine::Market &market, const double strike,
 }
 
 bool is_forward_atm(const double S_disc, const double K_disc) {
-  return std::abs(S_disc - K_disc) <=
-         16.0 * std::numeric_limits<double>::epsilon() * K_disc;
+  return std::abs(S_disc - K_disc) <= 1e-14 * K_disc;
 }
 
 double degenerate_theta(const double sign, const double S_disc,
@@ -71,9 +70,8 @@ double degenerate_theta(const double sign, const double S_disc,
       return sigma == 0.0 ? std::numeric_limits<double>::quiet_NaN()
                           : -std::numeric_limits<double>::infinity();
     }
-    const double diffusion =
-        -S_disc * (sigma / std::sqrt(T)) /
-        (2.0 * std::sqrt(2.0 * std::numbers::pi));
+    const double diffusion = -S_disc * (sigma / std::sqrt(T)) /
+                             (2.0 * std::sqrt(2.0 * std::numbers::pi));
     const double carry = 0.5 * sign * (q * S_disc - r * K_disc);
     return diffusion + carry;
   }
@@ -225,8 +223,9 @@ PricingResults price_and_greeks(const OptionType type, const double S,
                                 const double K, const double r,
                                 const double sigma, const double T,
                                 const double q) {
-  validate_scalars(S, K, r, sigma, T, q,
-                   "Invalid input parameters for Greeks computation.");
+  validate_scalars(
+      S, K, r, sigma, T, q,
+      "Invalid input parameters for price_and_greeks computation.");
   const double sign = (type == OptionType::Call) ? 1.0 : -1.0;
   const double eq = std::exp(-q * T);
   const double S_disc = S * eq;
@@ -235,9 +234,7 @@ PricingResults price_and_greeks(const OptionType type, const double S,
   const double total_vol = sigma * sqrt_T;
 
   if (total_vol < 1e-14) {
-    const double opt_price = is_forward_atm(S_disc, K_disc)
-                                 ? 0.0
-                                 : std::max(sign * (S_disc - K_disc), 0.0);
+    const double opt_price = std::max(sign * (S_disc - K_disc), 0.0);
     return PricingResults{.price = opt_price,
                           .greeks = greeks(type, S, K, r, sigma, T, q)};
   }
