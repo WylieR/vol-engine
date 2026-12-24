@@ -21,9 +21,9 @@ namespace black_scholes {
 // Assumes calendar_time and option.expiry are in years, and r, q, sigma are
 // annualized. Vega and theta are raw partial derivatives (dV/dsigma and
 // dV/dt = -dV/dT, unscaled).
-// When sigma * sqrt(T) < 1e-14 and forward-ATM (S_disc ~= K_disc), Greeks
-// return exact one-sided limits (gamma = +inf; theta = -inf when T < 1e-12
-// and sigma >= 1e-12, NaN if both are < 1e-12).
+// When sigma * sqrt(T) < 1e-14 and forward-ATM (|S_disc - K_disc| <= 16*eps*K_disc),
+// Greeks return exact limits (gamma = +inf; theta = -inf when T == 0 and sigma > 0,
+// NaN when T == 0 and sigma == 0, else -S_disc*(sigma/sqrt(T))/(2*sqrt(2*pi)) + carry).
 // Scalar API: takes raw inputs directly without requiring Market/Option
 // objects.
 double price(OptionType type, double S, double K, double r, double sigma,

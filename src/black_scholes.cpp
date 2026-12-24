@@ -59,17 +59,23 @@ void validate_and_extract(const vol_engine::Market &market, const double strike,
 }
 
 bool is_forward_atm(const double S_disc, const double K_disc) {
-  return std::abs(S_disc - K_disc) <= 1e-12 * K_disc;
+  return std::abs(S_disc - K_disc) <=
+         16.0 * std::numeric_limits<double>::epsilon() * K_disc;
 }
 
 double degenerate_theta(const double sign, const double S_disc,
                         const double K_disc, const double r, const double sigma,
                         const double T, const double q) {
   if (is_forward_atm(S_disc, K_disc)) {
-    return T < 1e-12
-               ? (sigma < 1e-12 ? std::numeric_limits<double>::quiet_NaN()
-                                : -std::numeric_limits<double>::infinity())
-               : 0.5 * sign * (q * S_disc - r * K_disc);
+    if (T == 0.0) {
+      return sigma == 0.0 ? std::numeric_limits<double>::quiet_NaN()
+                          : -std::numeric_limits<double>::infinity();
+    }
+    const double diffusion =
+        -S_disc * (sigma / std::sqrt(T)) /
+        (2.0 * std::sqrt(2.0 * std::numbers::pi));
+    const double carry = 0.5 * sign * (q * S_disc - r * K_disc);
+    return diffusion + carry;
   }
   const bool itm = sign * (S_disc - K_disc) > 0.0;
   return itm ? sign * (q * S_disc - r * K_disc) : 0.0;

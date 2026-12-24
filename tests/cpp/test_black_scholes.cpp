@@ -580,3 +580,40 @@ TEST(BlackScholesTest, SatisfiesBlackScholesPDE) {
     }
   }
 }
+
+TEST(BlackScholesTest, DegenerateThetaSmallTAndSigmaAndTightATM) {
+  using vol_engine::OptionType;
+  namespace bs = vol_engine::black_scholes;
+
+  const double inv_2sqrt2pi = 1.0 / (2.0 * std::sqrt(2.0 * std::numbers::pi));
+
+  // T = 0, sigma = 0 -> NaN at ATM
+  EXPECT_TRUE(
+      std::isnan(bs::theta(OptionType::Call, 100.0, 100.0, 0.05, 0.0, 0.0, 0.05)));
+  EXPECT_TRUE(
+      std::isnan(bs::theta(OptionType::Put, 100.0, 100.0, 0.05, 0.0, 0.0, 0.05)));
+
+  // Both T and sigma tiny & positive: theta uses exact sigma / sqrt(T) ratio
+  const double th_1 =
+      bs::theta(OptionType::Call, 100.0, 100.0, 0.05, 1e-10, 1e-13, 0.05);
+  EXPECT_TRUE(std::isfinite(th_1));
+  EXPECT_NEAR(th_1, -100.0 * std::exp(-0.05 * 1e-13) * (1e-10 / std::sqrt(1e-13)) * inv_2sqrt2pi, 1e-12);
+
+  const double th_2 =
+      bs::theta(OptionType::Call, 100.0, 100.0, 0.05, 1e-13, 1e-20, 0.05);
+  EXPECT_TRUE(std::isfinite(th_2));
+  EXPECT_NEAR(th_2, -100.0 * std::exp(-0.05 * 1e-20) * (1e-13 / std::sqrt(1e-20)) * inv_2sqrt2pi, 1e-12);
+
+  const double th_3 =
+      bs::theta(OptionType::Call, 100.0, 100.0, 0.05, 1e-5, 1e-20, 0.05);
+  EXPECT_TRUE(std::isfinite(th_3));
+  EXPECT_NEAR(th_3, -100.0 * std::exp(-0.05 * 1e-20) * (1e-5 / std::sqrt(1e-20)) * inv_2sqrt2pi, 1e-6);
+
+  // Relative diff of 1e-13 with total vol 1e-16 is deep ITM, NOT ATM
+  const double S_itm = 100.0 * (1.0 + 1e-13);
+  EXPECT_NEAR(bs::delta(OptionType::Call, S_itm, 100.0, 0.05, 1e-10, 1e-12, 0.05),
+              std::exp(-0.05 * 1e-12), 1e-12);
+  EXPECT_NEAR(bs::gamma(S_itm, 100.0, 0.05, 1e-10, 1e-12, 0.05), 0.0, 1e-12);
+  EXPECT_NEAR(bs::theta(OptionType::Put, S_itm, 100.0, 0.05, 1e-10, 1e-12, 0.05),
+              0.0, 1e-12);
+}
