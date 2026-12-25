@@ -27,7 +27,7 @@ struct PutOption {
 struct Asset {
   double spot;
   double volatility;
-  double dividend_yield; // Optional: For future extension, if needed
+  double dividend_yield;
 };
 
 struct Market {

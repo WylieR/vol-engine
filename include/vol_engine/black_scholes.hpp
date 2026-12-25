@@ -26,20 +26,20 @@ namespace black_scholes {
 // NaN when T == 0 and sigma == 0, else -S_disc*(sigma/sqrt(T))/(2*sqrt(2*pi)) + carry).
 // Scalar API: takes raw inputs directly without requiring Market/Option
 // objects.
-double price(OptionType type, double S, double K, double r, double sigma,
-             double T, double q = 0.0);
-double delta(OptionType type, double S, double K, double r, double sigma,
-             double T, double q = 0.0);
-double gamma(double S, double K, double r, double sigma, double T,
-             double q = 0.0);
-double vega(double S, double K, double r, double sigma, double T,
-            double q = 0.0);
-double theta(OptionType type, double S, double K, double r, double sigma,
-             double T, double q = 0.0);
-Greeks greeks(OptionType type, double S, double K, double r, double sigma,
-              double T, double q = 0.0);
-PricingResults price_and_greeks(OptionType type, double S, double K, double r,
-                                double sigma, double T, double q = 0.0);
+double price(OptionType type, const double S, const double K, const double r, const double sigma,
+             const double T, const double q = 0.0);
+double delta(OptionType type, const double S, const double K, const double r, const double sigma,
+             const double T, const double q = 0.0);
+double gamma(const double S, const double K, const double r, const double sigma, const double T,
+             const double q = 0.0);
+double vega(const double S, const double K, const double r, const double sigma, const double T,
+            const double q = 0.0);
+double theta(OptionType type, const double S, const double K, const double r, const double sigma,
+             const double T, const double q = 0.0);
+Greeks greeks(OptionType type, const double S, const double K, const double r, const double sigma,
+              const double T, const double q = 0.0);
+PricingResults price_and_greeks(OptionType type, const double S, const double K, const double r,
+                                const double sigma, const double T, const double q = 0.0);
 
 // Market-framework overloads
 double price(const CallOption &option, const Market &market,
