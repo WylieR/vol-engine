@@ -49,6 +49,7 @@ std::vector<double> tridiagonal_solver(const std::vector<double> &lower_diag,
 
 namespace black_scholes {
 
+namespace {
 double compute_gmin(const OptionType type, const double xmin, const double K,
                     const double r, const double sigma, const double tau,
                     const double q) {
@@ -74,7 +75,7 @@ double compute_gmax(const OptionType type, const double xmax, const double K,
 
   return (type == OptionType::Call) ? std::max(S_disc - K_disc, 0.0) : 0.0;
 }
-
+} // namespace
 SpotValueCurve solve_pde_crank_nicolson(const OptionType type, const double S0,
                                         const double K, const double r,
                                         const double sigma, const double T,

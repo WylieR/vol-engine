@@ -16,7 +16,7 @@ add_library(vol_engine_core STATIC
   src/black_scholes.cpp
   src/market_objects.cpp
   src/pde_solver.cpp
-
+  src/monte_carlo_solver.cpp
 )
 
 # -fPIC is REQUIRED so this static library can link into shared _core.so
@@ -64,8 +64,15 @@ if(BUILD_TESTING)
     GTest::gtest_main
   )
 
+  add_executable(test_monte_carlo_solver tests/cpp/test_monte_carlo_solver.cpp)
+  target_link_libraries(test_monte_carlo_solver PRIVATE
+    vol_engine_core
+    GTest::gtest_main
+  )
+
   include(GoogleTest)
   gtest_discover_tests(test_black_scholes)
   gtest_discover_tests(test_pde_solving)
+  gtest_discover_tests(test_monte_carlo_solver)
 
 endif()
